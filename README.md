@@ -16,6 +16,9 @@ Each style is a complete, reusable recipe. It covers the keywords and references
 |---|---|---|
 | [screen-life-singularity](styles/screen-life-singularity/STYLE.md) | Cinematic fake screen recording: the camera hugs the screen while an AI takes over the computer and solves a problem no human has, and the content is real | SINGULARITY (2:52, 4K) |
 | [archival-fable-somewhere-to-be](styles/archival-fable-somewhere-to-be/STYLE.md) | A parable told over archival engravings and 16mm footage with a whispered fairy-tale voiceover; every image of the answer is a real product capability, and the brand comes only at the end | Somewhere to Be (1:46, 1080p) |
+| [cinematic-night-to-dawn](styles/cinematic-night-to-dawn/STYLE.md) | A live-action product spot with one silent lead and a conversational voiceover: the problem lands at night, product UI floats in the room as glass cards, and one in-shot relight turns the night into dawn | an internal 16.8 s product short (unreleased) |
+| [silent-anxiety-to-calm](styles/silent-anxiety-to-calm/STYLE.md) | No voiceover, no captions: escalating real-world distractions cut about once a second until a collapse, one keystroke, then the world goes dark except one beam of light | not yet (reverse-engineered from a reference film) |
+| [ui-command-macro](styles/ui-command-macro/STYLE.md) | A launch film shot entirely inside the product UI like macro photography: tilted plane, a thin band of focus, two prompts that find and then make, no voiceover | not yet (reverse-engineered from a reference film) |
 
 ## What's in a style folder
 
@@ -28,6 +31,10 @@ Each style is a complete, reusable recipe. It covers the keywords and references
 | `credits.md` | asset sources, licences and attributions |
 
 Every document is in English, with a Chinese version alongside it as `*.zh.md`.
+
+## Measuring tools
+
+[`tools/measure/`](tools/measure/README.md) measures a reference film (cuts, shot lengths, loudness, beat, cut-to-sound sync, relights, density) and, with the same numbers, your own render against a style's spec.
 
 ## Checklists
 

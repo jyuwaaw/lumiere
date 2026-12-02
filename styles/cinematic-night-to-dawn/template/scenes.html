@@ -1,0 +1,231 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<!-- npm i gsap  (loaded from node_modules next to this file) -->
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<style>
+  /* Design tokens: replace with your product's own colours, type and thresholds. */
+  :root {
+    --ui-bg: #1e1e1e; --ui-fg: #ededed; --ui-muted: #939393; --ui-track: rgba(255,255,255,0.14);
+    --meter-low-a: #3d3d3d; --meter-low-b: #74aef5;   /* gradient while the bar is low */
+    --meter-warn: #eaab52; --meter-full: #ff6b5e;
+    --term-bg: #15171b; --term-fg: #d8dce2; --term-dim: #8b93a0; --term-ok: #8fd19e; --term-err: #ef6f5e;
+    --end-veil: 246,245,242; --end-ink: #1d2130;
+  }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  body.opaque { background: #000; }
+  * { box-sizing: border-box; }
+
+  /* Screen insert: a 1440x900 "display" mapped onto the plate's screen quad. */
+  .quad { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; overflow: hidden;
+          background: #111418; filter: blur(0.45px) brightness(0.92); }  /* a little softness so it sits in the lens */
+  .menubar { height: 30px; background: rgba(28,30,34,0.92); color: #e8e8ea; font: 500 15px/30px Inter, sans-serif; padding: 0 16px; display: flex; gap: 22px; }
+  .menubar .r { margin-left: auto; display: flex; gap: 18px; }
+  .win { position: absolute; left: 10px; right: 10px; top: 40px; bottom: 10px; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,0.55); }
+  .tbar { height: 40px; display: flex; align-items: center; gap: 9px; padding: 0 16px; font: 500 15px Inter, sans-serif; background: #202328; color: #9aa1ad; }
+  .tl { width: 13px; height: 13px; border-radius: 50%; display: inline-block; }
+  .term { background: var(--term-bg); color: var(--term-fg); font: 400 34px/1.45 "JetBrains Mono", monospace; }
+  .term .body { padding: 18px 26px; }
+  .c-dim { color: var(--term-dim); } .c-ok { color: var(--term-ok); } .c-err { color: var(--term-err); }
+  /* The plate's own glass reflection, screened back over the new picture.
+     brightness 0.85 / contrast 2.6 keeps the highlight without lifting the blacks. */
+  .glass { position: absolute; inset: 0; background-repeat: no-repeat; background-size: 1920px 1080px; mix-blend-mode: screen;
+           opacity: 0.6; filter: brightness(0.85) contrast(2.6); pointer-events: none; }
+
+  /* Floating panel. Sized for its place in the frame, not for a desktop window. */
+  .panel { position: absolute; width: 430px; padding: 8px; border-radius: 10px; background: var(--ui-bg); color: var(--ui-fg);
+           font-family: Inter, sans-serif; transform-origin: 0 0; opacity: 0;
+           box-shadow: 0 0 0 1px rgba(255,255,255,0.09), 0 2px 6px rgba(0,0,0,0.3), 0 30px 70px -10px rgba(0,0,0,0.75); }
+  .panel .hd { padding: 8px 12px 6px; font-size: 12px; font-weight: 500; color: var(--ui-muted); }
+  .panel .rows { position: relative; }
+  .panel .hl { position: absolute; left: 0; right: 0; top: 0; height: 64px; border-radius: 8px; background: rgba(255,255,255,0.075);
+               box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
+  .panel .hl .ck { position: absolute; right: 12px; top: 10px; font-size: 15px; }
+  .panel .row { position: relative; height: 64px; padding: 10px 34px 10px 12px; }
+  .panel .nm { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+  .panel .nm b { font-weight: 500; } .panel .nm .v { font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .panel .lb { color: var(--ui-muted); font-size: 11.5px; margin-left: 8px; }
+  .panel .tr { margin-top: 9px; height: 7px; border-radius: 99px; background: var(--ui-track); overflow: hidden; }
+  .panel .fl { height: 100%; border-radius: 99px; }
+  .panel .row.done .nm b { color: #a8a8a8; }
+
+  .wordmark { position: absolute; left: 50%; transform: translateX(-50%); opacity: 0; text-align: center; }
+  .wordmark svg { width: 100%; height: auto; display: block; }
+  .wordmark .ph { font: 700 72px Inter, sans-serif; letter-spacing: -0.03em; }
+</style>
+</head>
+<body>
+<script>
+const q = new URLSearchParams(location.search);
+const scene = q.get("scene");
+if (!q.get("alpha")) document.body.classList.add("opaque");
+
+const tl = gsap.timeline({ paused: true });
+// Return a plain value: render.mjs must not receive the timeline itself.
+window.seek = (t) => { tl.seek(t, false); return true; };
+
+const $ = (html, parent = document.body) => {
+  const d = document.createElement("div"); d.innerHTML = html.trim();
+  const el = d.firstChild; parent.appendChild(el); return el;
+};
+
+// Screen corners in 1920x1080 coordinates (TL, TR, BR, BL), from fit_screen.py. Override with ?quad=x,y;x,y;x,y;x,y
+const QUAD = (q.get("quad") || "1027.4,470.8;1598.4,481.9;1554.0,919.5;979.0,851.5")
+  .split(";").map((p) => p.split(",").map(Number));
+
+// CSS matrix3d that maps a w x h box onto four corners (a projective transform).
+function quadMatrix(w, h, p) {
+  const [x0, y0] = p[0], [x1, y1] = p[1], [x2, y2] = p[2], [x3, y3] = p[3];
+  const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2;
+  const sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1;
+  const g = (sx * dy2 - dx2 * sy) / den, hh = (dx1 * sy - sx * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3, c = x0;
+  const d = y1 - y0 + g * y1, e = y3 - y0 + hh * y3, f = y0;
+  return `matrix3d(${[a / w, d / w, 0, g / w, b / h, e / h, 0, hh / h, 0, 0, 1, 0, c, f, 0, 1].join(",")})`;
+}
+
+function screen(app = "Terminal") {
+  const s = $(`<div class="quad"></div>`);
+  s.style.transform = quadMatrix(1440, 900, QUAD);
+  $(`<div class="menubar"><b></b><span>${app}</span><span>Edit</span><span>View</span><span>Window</span>
+     <div class="r"><span>02:47</span></div></div>`, s);
+  const plate = q.get("plate");  // a still of the plate at 1920x1080, path relative to this file
+  if (plate) {
+    const g = $(`<div class="glass"></div>`);
+    g.style.backgroundImage = `url(${plate})`;
+    g.style.clipPath = `polygon(${QUAD.map(([x, y]) => `${x}px ${y}px`).join(",")})`;
+  }
+  return s;
+}
+
+function termWin(parent, title) {
+  const w = $(`<div class="win term"><div class="tbar">
+    <span class="tl" style="background:#ff5f57"></span><span class="tl" style="background:#febc2e"></span><span class="tl" style="background:#28c840"></span>
+    <span style="margin:0 auto">${title}</span></div><div class="body"></div></div>`, parent);
+  return w.querySelector(".body");
+}
+
+// Typewriter: the text is cleared at t=0 so seeking backwards is safe.
+function typeInto(el, text, start, dur, from = 0) {
+  const o = { n: from };
+  tl.set(el, { textContent: text.slice(0, from) }, 0);
+  tl.to(o, { n: text.length, duration: dur, ease: "none", onUpdate: () => { el.textContent = text.slice(0, Math.round(o.n)); } }, start);
+}
+
+// Appear at time t. Hidden in CSS or by a set at 0, never by fromTo's immediateRender.
+function appear(el, t, dur = 0.04) {
+  tl.set(el, { opacity: 0 }, 0);
+  tl.to(el, { opacity: 1, duration: dur }, t);
+}
+
+async function wordmark(color, width) {
+  let inner = `<div class="ph" style="color:${color}">WORDMARK</div>`;  // placeholder
+  try {
+    const r = await fetch("wordmark.svg");  // put your own wordmark.svg next to this file
+    if (r.ok) inner = await r.text();
+  } catch (e) { /* keep the placeholder */ }
+  return $(`<div class="wordmark" style="color:${color};width:${width}px">${inner}</div>`);
+}
+
+// Meter colours follow the product's own thresholds (here: warn at 80 %, full at 90 %).
+const WARN = 80, FULL = 90;
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function paintBar(row, pct) {
+  const v = Math.round(pct), fl = row.querySelector(".fl"), num = row.querySelector(".v");
+  fl.style.width = v + "%"; num.textContent = v + "%";
+  if (v >= FULL) { fl.style.background = css("--meter-full"); num.style.color = css("--meter-full"); }
+  else if (v >= WARN) { fl.style.background = css("--meter-warn"); num.style.color = css("--ui-fg"); }
+  else { fl.style.background = `linear-gradient(90deg, ${css("--meter-low-a")}, ${css("--meter-low-b")})`; num.style.color = css("--ui-fg"); }
+}
+
+function panel(left, top, scale, rows, sel) {
+  const p = $(`<div class="panel" style="left:${left}px;top:${top}px;scale:${scale}">
+    <div class="hd">Plans</div><div class="rows"><div class="hl"><span class="ck">✓</span></div></div></div>`);
+  const box = p.querySelector(".rows"), hl = p.querySelector(".hl");
+  const els = rows.map((r) => {
+    const el = $(`<div class="row"><div class="nm"><span><b>${r.name}</b><span class="lb">${r.note}</span></span><span class="v"></span></div>
+      <div class="tr"><div class="fl"></div></div></div>`, box);
+    paintBar(el, r.pct);
+    return el;
+  });
+  gsap.set(hl, { y: sel * 64 });
+  return { p, hl, rows: els };
+}
+
+function fillBar(row, from, to, at, dur) {
+  const o = { v: from };
+  tl.call(() => paintBar(row, from), null, 0);  // restore on seek back to 0
+  tl.to(o, { v: to, duration: dur, ease: "power1.in", onUpdate: () => paintBar(row, o.v) }, at);
+}
+
+const scenes = {
+  // Cold open: the wordmark over the first shot (put a person matte above it to sit it behind people).
+  async wordmark() {
+    const w = await wordmark("#ffffff", 560); w.style.top = "45%";
+    tl.fromTo(w, { opacity: 0, scale: 1.03 }, { opacity: 0.92, scale: 1, duration: 0.45, ease: "power2.out", immediateRender: false }, 0.35);
+    tl.to(w, { opacity: 0, duration: 0.2 }, 1.5);
+    tl.set({}, {}, 1.8);
+  },
+
+  // Screen insert: a terminal on the plate's screen; a problem line appears, then a command is typed.
+  async screen() {
+    const s = screen();
+    const b = termWin(s, "zsh — ~/project — 120×34");
+    b.innerHTML = `<div class="c-dim">Last login: 02:41</div>
+      <div><span class="c-ok">❯</span> make render</div>
+      <div><span class="c-ok">✓</span> step 1/3 frames</div><div><span class="c-ok">✓</span> step 2/3 audio</div>`;
+    const err = $(`<div><span class="c-err">✗</span> step 3/3 stopped</div>`, b);
+    appear(err, 0.3);
+    const line = $(`<div style="margin-top:14px"><span class="c-ok">❯</span> <span class="ty"></span>▍</div>`, b);
+    appear(line, 0.6);
+    typeInto(line.querySelector(".ty"), "make render --resume", 0.7, 0.6);
+    tl.set({}, {}, 1.6);
+  },
+
+  // Floating panel: Plan A fills blue -> amber -> red, then the highlight moves to Plan B.
+  async panel() {
+    const { p, hl, rows } = panel(1150, 150, 1.38, [
+      { name: "Plan A", note: "Used", pct: 62 },
+      { name: "Plan B", note: "Used", pct: 8 },
+    ], 0);
+    tl.fromTo(p, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, 0.08);
+    fillBar(rows[0], 62, 100, 0.3, 0.7);
+    tl.call(() => rows[0].classList.remove("done"), null, 0);
+    tl.call(() => rows[0].classList.add("done"), null, 1.0);
+    tl.to(hl, { y: 64, duration: 0.32, ease: "power3.inOut" }, 1.08);
+    tl.set({}, {}, 2.2);
+  },
+
+  // End card: a light veil, the tagline typed in two halves, a blinking cursor, then the wordmark.
+  async endcard() {
+    const veil = $(`<div style="position:absolute;left:0;right:0;top:0;height:52%;
+      background:linear-gradient(rgba(var(--end-veil),0.78),rgba(var(--end-veil),0.55) 60%,rgba(var(--end-veil),0))"></div>`);
+    tl.fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0);
+    const t = $(`<div style="position:absolute;left:0;right:0;top:15%;text-align:center;font:600 76px Inter,sans-serif;
+      letter-spacing:-0.025em;color:var(--end-ink)"><span class="ty"></span><span class="cur">▍</span></div>`);
+    const words = "First half, second half.";   // your tagline; time each half to the voice
+    const split = words.indexOf(",") + 2;
+    const el = t.querySelector(".ty"), cur = t.querySelector(".cur"), o = { n: 0 };
+    const upd = () => { el.textContent = words.slice(0, Math.round(o.n)); };
+    tl.set(el, { textContent: "" }, 0);
+    tl.to(o, { n: split, duration: 0.32, ease: "none", onUpdate: upd }, 0.02);
+    tl.to(o, { n: words.length, duration: 0.95, ease: "none", onUpdate: upd }, 0.48);
+    tl.set(cur, { opacity: 1 }, 0);
+    tl.set(cur, { opacity: 0 }, 1.6);
+    const w = await wordmark("#202438", 360); w.style.top = "31%";
+    tl.fromTo(w, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, 1.6);
+    tl.set({}, {}, 2.4);
+  },
+};
+
+(async () => {
+  if (!scenes[scene]) throw new Error(`unknown scene "${scene}"; one of: ${Object.keys(scenes).join(", ")}`);
+  await scenes[scene]();
+  tl.seek(0, false);
+  window.ready = true;
+})();
+</script>
+</body>
+</html>

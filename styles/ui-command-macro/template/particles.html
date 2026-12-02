@@ -1,0 +1,122 @@
+<!doctype html>
+<!-- Minimal ui-command-macro shot: a tilted UI plane, a focus band that follows the newest row,
+     and rows that coalesce from scattered pixels, then hand off to crisp text.
+     Open in a browser to play (space restarts). ?t=2.5 shows one still. Headless: FILM.seek(t). -->
+<html><head><meta charset="utf-8"><title>particle text reveal</title>
+<style>
+  html, body { margin: 0; background: #050607; overflow: hidden; }
+  #stage { position: relative; width: 1920px; height: 960px; overflow: hidden; background: #050607;
+           perspective: 1800px; perspective-origin: 50% 35%; }
+  #plane { position: absolute; left: 260px; top: 120px; width: 1400px; height: 720px; }
+  #plane canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 14px; }
+  #soft { filter: blur(7px); }                 /* the whole plane, out of focus */
+  #vig { position: absolute; inset: 0; pointer-events: none;
+         background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(0,0,0,.8) 100%); }
+</style></head>
+<body><div id="stage"><div id="plane"><canvas id="soft"></canvas><canvas id="sharp"></canvas></div><div id="vig"></div></div>
+<script>
+const S = 2, PW = 1400 * S, PH = 720 * S;          // canvases at twice their CSS size, for 4K renders
+const DURATION = 6;
+const PANEL = '#0d0f12', STATUS = { prog: '#d0b000', review: '#10a040', urgent: '#d05050', todo: '#5b6068' };
+// Invented data (a fictional ferry-booking app); the answer repeats the question's words.
+const ROWS = [
+  { kind: 'answer', text: 'I found 12 issues about offline ticket sync.' },
+  ['FRY-412', 'Ticket QR missing after reconnect', 'prog'],
+  ['FRY-418', 'Boarding pass shows stale departure', 'review'],
+  ['FRY-431', 'Seat change lost while offline', 'urgent'],
+  ['FRY-437', 'Refund status stuck on pending', 'prog'],
+  ['FRY-445', 'Duplicate tickets after airplane mode', 'urgent'],
+  ['FRY-452', 'Wallet pass not updating offline', 'review'],
+  ['FRY-460', 'Cancelled sailing still shows valid', 'prog'],
+  ['FRY-468', 'Sync spinner never clears', 'todo'],
+  ['FRY-473', 'Offline cache expires before departure', 'review'],
+  { kind: 'more', text: 'Show 3 more issues' },
+];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+const ease = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+const ROW_H = 112 * S / 2, TOP = 70 * S / 2, FLY = 0.9, SPREAD = 0.45, STEP = 3;
+const rows = [];                                     // per row: crisp bitmap, particles, timing
+
+function rowBitmap(r) {
+  const c = document.createElement('canvas'); c.width = PW; c.height = ROW_H;
+  const g = c.getContext('2d'); g.textBaseline = 'middle'; const y = ROW_H / 2;
+  if (r.kind === 'answer') { g.font = `500 ${23 * S}px Inter, Helvetica, Arial, sans-serif`; g.fillStyle = '#f2f3f5'; g.fillText(r.text, 40 * S, y); }
+  else if (r.kind === 'more') { g.font = `500 ${18 * S}px Inter, Helvetica, Arial, sans-serif`; g.fillStyle = '#7d828a'; g.fillText(r.text, 74 * S, y); }
+  else {
+    const [id, title, st] = r;
+    g.fillStyle = STATUS[st]; g.beginPath(); g.arc(52 * S, y, 7 * S, 0, 7); g.fill();
+    g.font = `400 ${17 * S}px "JetBrains Mono", Menlo, monospace`; g.fillStyle = '#6b7076'; g.fillText(id, 74 * S, y);
+    g.font = `400 ${20 * S}px Inter, Helvetica, Arial, sans-serif`; g.fillStyle = '#d8dadd'; g.fillText(title, 190 * S, y);
+    g.fillStyle = '#2a2e34'; g.beginPath(); g.arc(700 * S, y, 11 * S, 0, 7); g.fill();       // avatar
+  }
+  return c;
+}
+
+function build() {
+  ROWS.forEach((r, i) => {
+    const bmp = rowBitmap(r), w = bmp.width, h = bmp.height;
+    const px = bmp.getContext('2d').getImageData(0, 0, w, h).data;
+    const p = [];                                    // x, y, ox, oy, delay, r, g, b
+    for (let y = 0; y < h; y += STEP) for (let x = 0; x < w; x += STEP) {
+      const k = (y * w + x) * 4; if (px[k + 3] < 110) continue;
+      const n = p.length / 8, a = hash(n * 1.7 + i * 31) * Math.PI * 2, d = (30 + 170 * hash(n * 3.1 + i)) * S;
+      p.push(x, y, Math.cos(a) * d, Math.sin(a) * d * 0.6 - 40 * S,
+             SPREAD * hash(n * 7.3 + i * 13) + 0.25 * x / w, px[k], px[k + 1], px[k + 2]);
+    }
+    const t0 = i === 0 ? 0.3 : 0.9 + (i - 1) * 0.22;
+    rows.push({ bmp, p: new Float32Array(p), t0, y: TOP + i * ROW_H, done: t0 + FLY + SPREAD + 0.25 });
+  });
+}
+
+const sharp = document.getElementById('sharp'), soft = document.getElementById('soft');
+const plane = document.getElementById('plane');
+sharp.width = soft.width = PW; sharp.height = soft.height = PH;
+const g = sharp.getContext('2d'), gs = soft.getContext('2d');
+
+function seek(t) {                                   // the picture is a pure function of t
+  g.fillStyle = PANEL; g.fillRect(0, 0, PW, PH);
+  let focusY = rows[0].y;                            // focus glides to each row as it lands
+  for (const r of rows.slice(1)) focusY += (r.y - focusY) * clamp((t - r.t0 - 0.6) / 0.22);
+  focusY += ROW_H / 2;
+  for (const r of rows) {
+    if (t < r.t0) continue;
+    const hand = clamp((t - (r.done - 0.3)) / 0.3);  // last 0.3 s: particles hand off to crisp text
+    if (hand < 1) {
+      const P = r.p;
+      for (let j = 0; j < P.length; j += 8) {
+        const q = easeOut((t - r.t0 - P[j + 4]) / FLY); if (q <= 0) continue;
+        const w = 0.6 * (1 - q);                     // in flight: brighter, like lit dust
+        g.globalAlpha = (0.35 + 0.65 * q) * (1 - hand);
+        g.fillStyle = `rgb(${P[j + 5] + (255 - P[j + 5]) * w},${P[j + 6] + (255 - P[j + 6]) * w},${P[j + 7] + (255 - P[j + 7]) * w})`;
+        g.fillRect(P[j] + P[j + 2] * (1 - q), r.y + P[j + 1] + P[j + 3] * (1 - q), STEP, STEP);
+      }
+    }
+    if (hand > 0) {                                  // blur-to-sharp on the crisp layer
+      g.globalAlpha = hand; g.filter = `blur(${(1 - hand) * 6 * S}px)`;
+      g.drawImage(r.bmp, 0, r.y); g.filter = 'none';
+    }
+    g.globalAlpha = 1;
+  }
+  gs.clearRect(0, 0, PW, PH); gs.drawImage(sharp, 0, 0);
+  // Sharp layer only inside a band around the focus; the blurred copy shows everywhere else.
+  const c = focusY / PH * 100, band = `linear-gradient(to bottom, transparent ${c - 22}%, #000 ${c - 7}%, #000 ${c + 7}%, transparent ${c + 22}%)`;
+  sharp.style.webkitMaskImage = sharp.style.maskImage = band;
+  // Camera: a tilted plane with a slow push-in and drift.
+  const k = ease(t / DURATION);
+  plane.style.transform = `translate3d(${-40 * k}px, ${-30 * k}px, ${60 * k}px) rotateX(${50 - 4 * k}deg) rotateZ(${-25 + 3 * k}deg)`;
+}
+
+window.FILM = { duration: DURATION, seek };
+document.fonts.ready.then(() => {
+  build();
+  const still = new URLSearchParams(location.search).get('t');
+  if (still !== null) { seek(+still); window.READY = true; return; }
+  window.READY = true;
+  let start = performance.now();
+  addEventListener('keydown', e => { if (e.code === 'Space') start = performance.now(); });
+  (function loop(now) { seek(Math.min((now - start) / 1000, DURATION)); requestAnimationFrame(loop); })(start);
+});
+</script></body></html>
