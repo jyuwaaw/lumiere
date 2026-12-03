@@ -24,6 +24,9 @@
 |---|---|---|
 | [screen-life-singularity](styles/screen-life-singularity/STYLE.zh.md) | 伪录屏电影风：镜头贴着屏幕拍，AI 接管电脑解决一个人类没解决的问题，内容是真的 | SINGULARITY（2:52，4K） |
 | [archival-fable-somewhere-to-be](styles/archival-fable-somewhere-to-be/STYLE.zh.md) | 用档案铜版画和 16mm 胶片讲寓言，配耳语般的童话旁白；答案里的每个画面都是产品的真实能力，品牌只在最后出现 | Somewhere to Be（1:46，1080p） |
+| [cinematic-night-to-dawn](styles/cinematic-night-to-dawn/STYLE.zh.md) | 实拍产品片：一个不说话的主角配口语化旁白，问题在深夜出现，产品 UI 以玻璃卡片浮在空间里，一个镜头内的换光把深夜变成黎明 | 一支内部 16.8 秒产品短片（未发布） |
+| [silent-anxiety-to-calm](styles/silent-anxiety-to-calm/STYLE.zh.md) | 无旁白无字幕：真实的干扰一步步升级，约一秒一刀剪到崩溃，一下按键，然后世界暗下来只剩一束光 | 还没有（从参考片反推） |
+| [ui-command-macro](styles/ui-command-macro/STYLE.zh.md) | 整支片子都在产品 UI 里拍，像产品微距摄影：斜放的平面、极薄的焦平面，两条指令先找再做，没有旁白 | 还没有（从参考片反推） |
 
 ## 每个风格文件夹里有什么
 
@@ -36,6 +39,10 @@
 | `credits.md` | 素材来源、许可和署名 |
 
 所有文档以英文为主，中文版是同目录下的 `*.zh.md`。
+
+## 测量工具
+
+[`tools/measure/`](tools/measure/README.zh.md) 用来测量参考片（切点、镜长、响度、节拍、切点与声音的对齐、镜头内换光、信息密度），也用同一套数字把你自己的成片和风格规格逐项对照。
 
 ## 通用清单
 

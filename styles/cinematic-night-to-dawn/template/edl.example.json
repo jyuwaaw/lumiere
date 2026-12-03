@@ -1,0 +1,31 @@
+{
+  "fps": 25,
+  "total": 9.6,
+  "out": "build",
+  "grain": 5,
+  "screen": {
+    "quad": "1027.4,470.8;1598.4,481.9;1554.0,919.5;979.0,851.5",
+    "zone": "0,760,1320,1080"
+  },
+  "shots": [
+    {"id": "s01", "in": 0.0, "out": 1.8, "src": "gen/s01.mp4", "ss": 0.3, "ui": "ui/wordmark"},
+    {"id": "s02", "in": 1.8, "out": 3.4, "src": "gen/plate4k.mp4", "ss": 0.2, "plate_4k": true, "ui": "ui/screen",
+     "zoom": [1.45, 1.5, 2400, 1300]},
+    {"id": "s03", "in": 3.4, "out": 4.2, "src": "gen/s03.mp4", "ss": 1.0},
+    {"id": "s04", "in": 4.2, "out": 6.4, "src": "gen/s04.mp4", "ss": 0.6, "ui": "ui/panel"},
+    {"id": "s05", "in": 6.4, "out": 7.2, "src": "gen/s05.mp4", "ss": 0.2, "speed_src_end": 4.0},
+    {"id": "s06", "in": 7.2, "out": 9.6, "src": "gen/s06.mp4", "ss": 0.5, "ui": "ui/endcard"}
+  ],
+  "vo": [
+    {"file": "audio/vo1.mp3", "src": [0.15, 1.5], "tempo": 1.0, "at": 2.0},
+    {"file": "audio/vo2.mp3", "src": [0.1, 2.1], "tempo": 1.0, "at": 4.25},
+    {"file": "audio/vo3.mp3", "src": [0.05, 2.0], "tempo": 1.0, "at": 7.3}
+  ],
+  "music": {"file": "audio/music.mp3", "at": 0.03, "gain": 0.55, "duck": [4.2, 6.4], "duck_gain": 0.30, "fade_out": 0.9},
+  "sfx": [
+    {"kind": "impact", "at": 0.0},
+    {"kind": "ping", "at": 1.95},
+    {"kind": "click", "at": -0.3}
+  ],
+  "loudness": {"I": -15, "TP": -1, "LRA": 7}
+}
