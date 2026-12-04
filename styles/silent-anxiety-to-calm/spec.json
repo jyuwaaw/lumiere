@@ -1,0 +1,81 @@
+{
+  "style": "silent-anxiety-to-calm",
+  "master_s": 50.76,
+  "fps": "24000/1001",
+  "aspect": "4:3",
+  "shots": [
+    36,
+    42
+  ],
+  "mean_shot_s": [
+    1.1,
+    1.5
+  ],
+  "transitions": "hard_cut_only",
+  "problem_loop_share_pct": [
+    40,
+    46
+  ],
+  "problem_loop_shot_s": [
+    0.5,
+    1.9
+  ],
+  "problem_loop_median_s": [
+    0.9,
+    1.1
+  ],
+  "cuts_on_tick": false,
+  "collapse_shots": [
+    8,
+    12
+  ],
+  "collapse_median_s": [
+    0.3,
+    0.5
+  ],
+  "collapse_min_frames": 4,
+  "still_shot_before_product_min_s": 3,
+  "product_ui_first_pct": [
+    70,
+    75
+  ],
+  "product_ui_max_s": 2.0,
+  "product_ui_appearances": 1,
+  "longest_shot": "transformation",
+  "longest_shot_min_s": 5,
+  "post_product_mean_s": [
+    2.5,
+    3.5
+  ],
+  "resolution_brightness_lt_problem": true,
+  "sfx_leads_notification_banner_s": 0.5,
+  "ring_stops_on_banner_cut": true,
+  "riser_start_pct": [
+    33,
+    39
+  ],
+  "riser_cut_after_collapse_cut_ms": [
+    50,
+    90
+  ],
+  "riser_dip_ms": 150,
+  "accent_on_cut_tolerance_ms": 60,
+  "trigger_click_on_cut": true,
+  "low_floor_after_trigger_s": 1.3,
+  "low_floor_dbfs": [
+    -44,
+    -35
+  ],
+  "true_silence": false,
+  "melodic_music_before_pct": 70,
+  "music_tempo": "free",
+  "chords_on_cuts": true,
+  "quiet_before_first_chord_s": 1.0,
+  "url_appears": "one_frame",
+  "brand_text": "url_only",
+  "logo_last_s_max": 2,
+  "vo_words": 0,
+  "subtitles": 0,
+  "lufs": -14.6,
+  "lra_lu_min": 15
+}

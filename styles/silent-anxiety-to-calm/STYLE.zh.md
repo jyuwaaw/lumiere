@@ -142,8 +142,8 @@
 这个风格还没做过片子。下面是分析支持的方案。
 
 1. **Brief**：产品、一个痛点、三个功能（第一个是主功能）、时长、品牌色、URL。写一句“痛点 X → 画面里 Y 被消灭”。写不出来，说明这个产品不适合这个风格。
-2. **分镜**：用 `prompts/storyboard_system.md`，出三版，每版带一份 `spec.json`。
-3. **用脚本核对**，不靠眼睛：把每版的 `spec.json` 和下面的规格逐条比，选违规最少的一版；有不通过的就重写那一镜，不凑数。
+2. **分镜**：用 `prompts/storyboard_system.md`，出三版，每版带一份计划 JSON。
+3. **用脚本核对**，不靠眼睛：用 [`tools/check_plan.py`](../../tools/check_plan.py) 把每版的计划和 [`spec.json`](spec.json) 逐条比，选违规最少的一版；有不通过的就重写那一镜，不凑数。
 4. **冻结锚点**：人物描述、风格后缀、三四张经人确认的定调图、完整的虚构 UI 文本（名字、消息、URL）。记下模型、seed 和版本。
 5. **按制作方式生产**：
    - **GEN**（先出图，再图生视频）：所有人物、房间和物件镜头。生成得比用的长，再剪。光柱镜要用首尾帧控制（见 `LESSONS.zh.md`）。
@@ -158,31 +158,7 @@
 
 按 51 秒母版写。区间是这个风格的成片应该落进去的范围；参照片自己的实测每一条都通过。
 
-```json
-{
-  "B_silent_reversal": {
-    "master_s": 50.76, "fps": "24000/1001", "aspect": "4:3",
-    "shots": [36, 42], "mean_shot_s": [1.1, 1.5], "transitions": "hard_cut_only",
-    "problem_loop_share_pct": [40, 46], "problem_loop_shot_s": [0.5, 1.9], "problem_loop_median_s": [0.9, 1.1],
-    "cuts_on_tick": false,
-    "collapse_shots": [8, 12], "collapse_median_s": [0.3, 0.5], "collapse_min_frames": 4,
-    "still_shot_before_product_min_s": 3,
-    "product_ui_first_pct": [70, 75], "product_ui_max_s": 2.0, "product_ui_appearances": 1,
-    "longest_shot": "transformation", "longest_shot_min_s": 5,
-    "post_product_mean_s": [2.5, 3.5], "resolution_brightness_lt_problem": true,
-    "sfx_leads_notification_banner_s": 0.5, "ring_stops_on_banner_cut": true,
-    "riser_start_pct": [33, 39], "riser_cut_after_collapse_cut_ms": [50, 90], "riser_dip_ms": 150,
-    "accent_on_cut_tolerance_ms": 60,
-    "trigger_click_on_cut": true, "low_floor_after_trigger_s": 1.3, "low_floor_dbfs": [-44, -35],
-    "true_silence": false,
-    "melodic_music_before_pct": 70, "music_tempo": "free", "chords_on_cuts": true,
-    "quiet_before_first_chord_s": 1.0,
-    "url_appears": "one_frame", "brand_text": "url_only", "logo_last_s_max": 2,
-    "vo_words": 0, "subtitles": 0,
-    "lufs": -14.6, "lra_lu_min": 15
-  }
-}
-```
+规格在同目录的 [`spec.json`](spec.json)：一条规则一个键，脚本直接读取。数量类的键（镜头数、崩溃段镜头数）按片长和 `master_s` 的比例缩放，镜长不缩放。
 
 | 字段 | 参照片【测】 |
 |---|---|

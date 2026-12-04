@@ -34,7 +34,7 @@ Every document is in English, with a Chinese version alongside it as `*.zh.md`.
 
 ## Measuring tools
 
-[`tools/measure/`](tools/measure/README.md) measures a reference film (cuts, shot lengths, loudness, beat, cut-to-sound sync, relights, density) and, with the same numbers, your own render against a style's spec.
+[`tools/measure/`](tools/measure/README.md) measures a reference film (cuts, shot lengths, loudness, beat, cut-to-sound sync, relights, density) and, with the same numbers, your own render against a style's spec. [`tools/check_plan.py`](tools/check_plan.py) checks a storyboard's plan against a style's `spec.json` before anything is generated.
 
 ## Checklists
 

@@ -1,0 +1,73 @@
+{
+  "style": "ui-command-macro",
+  "master": {
+    "aspect": "2:1",
+    "size": [
+      3840,
+      1920
+    ],
+    "fps": 60,
+    "duration_s": 55
+  },
+  "shots": 10,
+  "ui_shots": 8,
+  "card_shots": 2,
+  "ui_shot_s": [
+    3.0,
+    8.5
+  ],
+  "ui_mean_shot_s": [
+    5.0,
+    6.0
+  ],
+  "transitions": "hard_cut_only",
+  "vo_words": 0,
+  "subtitles": 0,
+  "title_cards": 0,
+  "entry_first_s_max": 4.0,
+  "brand_text_pct_min": 80,
+  "logo_last_pct_max": 8.5,
+  "wide_shot_count": 1,
+  "wide_shot_pct": [
+    65,
+    74
+  ],
+  "after_wide": "closest_and_brightest_ui_shot",
+  "prompt_rounds": 2,
+  "prompt1_words": [
+    4,
+    6
+  ],
+  "prompt2_words": [
+    8,
+    11
+  ],
+  "typing_cps": {
+    "prompt1": 11,
+    "prompt2": 20
+  },
+  "answer1_repeats_prompt1_topic": true,
+  "final_reply_refers_to_answer1": true,
+  "blank_artifact_payoff": true,
+  "ui_shots_filling_within_shot_min": 6,
+  "ui_mean_luma_0_255": [
+    10,
+    22
+  ],
+  "non_status_colours_max": 1,
+  "cursor_hands_people_bezel": false,
+  "tagline_words": 4,
+  "sound_accents": [
+    2,
+    3
+  ],
+  "accent_on": [
+    "entry_appears",
+    "cut_into_reply_closeup",
+    "tagline"
+  ],
+  "silent_cuts_min": 6,
+  "beat_grid": false,
+  "lufs": -24,
+  "true_peak_dbtp_max": -3
+}

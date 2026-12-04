@@ -42,7 +42,7 @@
 
 ## 测量工具
 
-[`tools/measure/`](tools/measure/README.zh.md) 用来测量参考片（切点、镜长、响度、节拍、切点与声音的对齐、镜头内换光、信息密度），也用同一套数字把你自己的成片和风格规格逐项对照。
+[`tools/measure/`](tools/measure/README.zh.md) 用来测量参考片（切点、镜长、响度、节拍、切点与声音的对齐、镜头内换光、信息密度），也用同一套数字把你自己的成片和风格规格逐项对照。[`tools/check_plan.py`](tools/check_plan.py) 在生成任何素材之前，拿分镜的计划和风格的 `spec.json` 逐条核对。
 
 ## 通用清单
 

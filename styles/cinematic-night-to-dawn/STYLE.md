@@ -96,8 +96,8 @@ A generation model writes no text in the picture, ever. Any word, number or logo
 
 1. **Brief** (fixed fields; nothing starts without all of them): product, the UI's own label for the feature, the one problem, the features (the first is the main one), duration, audience, aspect, brand colour, wordmark, tagline.
 2. **Problem check**: write "problem X → in the picture, Y goes away". If you cannot, go back to the brief. Drop any feature that does not solve that problem.
-3. **Storyboard**: the system prompt in `prompts/storyboard_system.md`, temperature 0.3–0.5, three versions. Each version gives a shot table with a method column and a `spec.json`.
-4. **Check and pick**: check each `spec.json` against the spec below with a script, not with an LLM's opinion. Pick the version with the fewest violations; rewrite the shots that break a hard rule.
+3. **Storyboard**: the system prompt in `prompts/storyboard_system.md`, temperature 0.3–0.5, three versions. Each version gives a shot table with a method column and a plan JSON.
+4. **Check and pick**: check each plan against [`spec.json`](spec.json) with [`tools/check_plan.py`](../../tools/check_plan.py), not with an LLM's opinion. Pick the version with the fewest violations; rewrite the shots that break a hard rule.
 5. **Anchors and keyframes**: the character and space anchors, the style prefix, one UI data set written once (every name, number and label that appears, so the screens agree with each other and with the voice). Make every keyframe, review them as a contact sheet, and freeze them before generating any clip.
 6. **Production by method**: GEN clips from the frozen keyframes (generate longer than you need and trim); the 4K screen plate, its drift check and its corner fit (`template/fit_screen.py`); CODE scenes rendered per frame (`template/render.mjs`, `template/scenes.html`); screen shots composited per frame (`template/compose_screen.py`).
 7. **Sound**: a table of accents (time → event) before generating anything; voice lines one by one, transcribed; the score, measured; the mix from the edit list.
@@ -107,33 +107,7 @@ A generation model writes no text in the picture, ever. Any word, number or logo
 
 Written for the 30 s master. For other durations scale the act percentages, keep the shot-length limits, and change the shot count.
 
-```json
-{
-  "style": "cinematic-night-to-dawn",
-  "fps": 25, "aspect": "16:9",
-  "shots": [14, 18], "mean_shot_s": [1.6, 2.0], "min_shot_s": 0.5,
-  "long_shot_gt_3s_only_in_acts": ["cold_open", "question", "dawn", "endcard"],
-  "transitions": "hard_cut_only",
-  "act_pct": {"cold_open": 10.5, "trigger": 14.7, "question": 12.5, "answer": 9.7,
-              "features": 35.1, "dawn": 8.0, "endcard": 9.5},
-  "feature_act_pct": [33, 37], "feature_count": 3,
-  "in_shot_relights": [
-    {"act": "question", "direction": "day_to_night", "lands_on": "last word of the question"},
-    {"act": "dawn", "direction": "night_to_day", "lands_on": "last word of the last feature line"}
-  ],
-  "wordmark_appearances": 2, "wordmark_open_s": [0.5, 3.2], "wordmark_open_behind_people": true,
-  "vo_start_pct_min": 15, "vo_wpm": [125, 135], "question_wpm_max": 95, "feature_wpm": [140, 160],
-  "product_ui_first_pct_min": 35, "product_ui_and_first_product_name_max_gap_s": 0.5,
-  "feature_hero_cut_before_first_word_s": [0.0, 0.1],
-  "numbers_per_feature_line": 1, "number_on_card_and_moving": true,
-  "cuts_on_strong_score_onsets": "not_above_chance",
-  "speaking_characters": 0, "direct_to_camera": 1, "direct_to_camera_act": "dawn",
-  "music_feature_act_lu_below_cold_open": 9,
-  "lufs": -15, "true_peak_dbtp_max": -1.0,
-  "subtitles": 0, "title_cards": 0, "on_screen_cta": 0,
-  "generated_text_in_picture": 0
-}
-```
+The spec is [`spec.json`](spec.json) beside this file: one key per rule, read by scripts. Counts (shots, collapse shots) scale with the film's length against `master_s`; shot lengths do not.
 
 Measured on the reference: shot count, mean and minimum shot length, act lengths, wordmark times, voice start and pace, the UI's first appearance, the feature-cut leads, the onset statistics, the relight times, the score's 9 LU drop and the loudness. Our choices, not measured: `true_peak_dbtp_max` (the reference peaks at −0.6), `feature_count` for other durations, `generated_text_in_picture`. A regulated product also needs a legal line from the first non-brand shot to the last feature shot (the reference changes it three times and keeps it off both brand shots).
 
