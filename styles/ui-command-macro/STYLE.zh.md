@@ -139,7 +139,7 @@
 片子里的一切都是**代码**。图像模型只用来出风格帧，视频模型只用来做 animatic；两者都不进成片，因为每一帧都带着必须可读、前后一致的 UI 文字，打字和 boom 要落在指定的帧上，而镜头本质上只是一块平面在 3D 里移动。
 
 1. **Brief**：产品、入口文字、一个痛点、三项能力、时长、观众。如果观众不认得这个界面，换一种风格（见 `LESSONS.zh.md`）。
-2. **分镜**：用 `prompts/storyboard_system.md`，出三版，每版带一份 `spec.json`。用脚本按下面的规格逐条核对，不让模型打分；留违规最少的一版。
+2. **分镜**：用 `prompts/storyboard_system.md`，出三版，每版带一份计划 JSON。用 [`tools/check_plan.py`](../../tools/check_plan.py) 按 [`spec.json`](spec.json) 逐条核对，不让模型打分；留违规最少的一版。
 3. **数据集**：动画之前，把片子里的每一个字都写进一个文件：指令、回答、编号、状态、表格行、图表标签、字段名。核对回答重复了问题的主题词，数量也对得上。
 4. **风格帧**：用图像模型出 3–4 张静帧（`prompts/style_frames.md`），对齐画面风格；需要的话做一两段 animatic。然后冻结风格。
 5. **搭建**：UI 用 HTML/CSS 的 3D 变换加 GSAP（或 Three.js / WebGL）来做，由一条时间线驱动，这条时间线是时间的纯函数。粒子用 canvas，图表用 SVG。见 `template/README.md` 和 `template/particles.html`。
@@ -151,45 +151,7 @@
 
 以下是 55 秒母版的建议目标。换时长时，幕长按比例缩放，镜长范围不变；用增减镜头数来凑，不要拉长镜头。
 
-```json
-{
-  "style": "ui-command-macro",
-  "master": { "aspect": "2:1", "size": [3840, 1920], "fps": 60, "duration_s": 55 },
-  "shots": 10,
-  "ui_shots": 8,
-  "card_shots": 2,
-  "ui_shot_s": [3.0, 8.5],
-  "ui_mean_shot_s": [5.0, 6.0],
-  "transitions": "hard_cut_only",
-  "vo_words": 0,
-  "subtitles": 0,
-  "title_cards": 0,
-  "entry_first_s_max": 4.0,
-  "brand_text_pct_min": 80,
-  "logo_last_pct_max": 8.5,
-  "wide_shot_count": 1,
-  "wide_shot_pct": [65, 74],
-  "after_wide": "closest_and_brightest_ui_shot",
-  "prompt_rounds": 2,
-  "prompt1_words": [4, 6],
-  "prompt2_words": [8, 11],
-  "typing_cps": { "prompt1": 11, "prompt2": 20 },
-  "answer1_repeats_prompt1_topic": true,
-  "final_reply_refers_to_answer1": true,
-  "blank_artifact_payoff": true,
-  "ui_shots_filling_within_shot_min": 6,
-  "ui_mean_luma_0_255": [10, 22],
-  "non_status_colours_max": 1,
-  "cursor_hands_people_bezel": false,
-  "tagline_words": 4,
-  "sound_accents": [2, 3],
-  "accent_on": ["entry_appears", "cut_into_reply_closeup", "tagline"],
-  "silent_cuts_min": 6,
-  "beat_grid": false,
-  "lufs": -24,
-  "true_peak_dbtp_max": -3
-}
-```
+规格在同目录的 [`spec.json`](spec.json)：一条规则一个键，脚本直接读取。数量类的键（镜头数、崩溃段镜头数）按片长和 `master_s` 的比例缩放，镜长不缩放。
 
 每个字段由什么来核对：
 

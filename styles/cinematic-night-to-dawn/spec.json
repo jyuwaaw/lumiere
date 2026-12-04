@@ -1,0 +1,83 @@
+{
+  "style": "cinematic-night-to-dawn",
+  "master_s": 30,
+  "fps": 25,
+  "aspect": "16:9",
+  "shots": [
+    14,
+    18
+  ],
+  "mean_shot_s": [
+    1.6,
+    2.0
+  ],
+  "min_shot_s": 0.5,
+  "long_shot_gt_3s_only_in_acts": [
+    "cold_open",
+    "question",
+    "dawn",
+    "endcard"
+  ],
+  "transitions": "hard_cut_only",
+  "act_pct": {
+    "cold_open": 10.5,
+    "trigger": 14.7,
+    "question": 12.5,
+    "answer": 9.7,
+    "features": 35.1,
+    "dawn": 8.0,
+    "endcard": 9.5
+  },
+  "feature_act_pct": [
+    33,
+    37
+  ],
+  "feature_count": 3,
+  "in_shot_relights": [
+    {
+      "act": "question",
+      "direction": "day_to_night",
+      "lands_on": "last word of the question"
+    },
+    {
+      "act": "dawn",
+      "direction": "night_to_day",
+      "lands_on": "last word of the last feature line"
+    }
+  ],
+  "wordmark_appearances": 2,
+  "wordmark_open_s": [
+    0.5,
+    3.2
+  ],
+  "wordmark_open_behind_people": true,
+  "vo_start_pct_min": 15,
+  "vo_wpm": [
+    125,
+    135
+  ],
+  "question_wpm_max": 95,
+  "feature_wpm": [
+    140,
+    160
+  ],
+  "product_ui_first_pct_min": 35,
+  "product_ui_and_first_product_name_max_gap_s": 0.5,
+  "feature_hero_cut_before_first_word_s": [
+    0.0,
+    0.1
+  ],
+  "numbers_per_feature_line": 1,
+  "number_on_card_and_moving": true,
+  "cuts_on_strong_score_onsets": "not_above_chance",
+  "speaking_characters": 0,
+  "direct_to_camera": 1,
+  "direct_to_camera_act": "dawn",
+  "music_feature_act_lu_below_cold_open": 9,
+  "lufs": -15,
+  "true_peak_dbtp_max": -1.0,
+  "subtitles": 0,
+  "title_cards": 0,
+  "on_screen_cta": 0,
+  "generated_text_in_picture": 0
+}

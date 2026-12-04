@@ -96,8 +96,8 @@
 
 1. **Brief**（固定字段，缺一项不开工）：产品、产品 UI 里这个功能入口的原文、一个问题、功能（第一个是主功能）、时长、受众、画幅、品牌色、字标、slogan。
 2. **问题检验**：写出"问题 X → 画面里 Y 消失了"。写不出来就退回 brief。和这个问题无关的功能删掉。
-3. **分镜**：用 `prompts/storyboard_system.md` 里的 system prompt，temperature 0.3–0.5，一次出三版。每版都给一张带制作方式列的分镜表和一份 `spec.json`。
-4. **核对和选版**：用脚本拿每版的 `spec.json` 对照下面的规格，不靠 LLM 打分。选违规最少的一版；违反硬规则的镜头重写。
+3. **分镜**：用 `prompts/storyboard_system.md` 里的 system prompt，temperature 0.3–0.5，一次出三版。每版都给一张带制作方式列的分镜表和一份计划 JSON。
+4. **核对和选版**：用 [`tools/check_plan.py`](../../tools/check_plan.py) 拿每版的计划对照 [`spec.json`](spec.json)，不靠 LLM 打分。选违规最少的一版；违反硬规则的镜头重写。
 5. **锚点和定调帧**：角色锚点、空间锚点、风格前缀，加一份一次写完的 UI 数据集（画面上出现的每个名字、数字和标签，保证各个屏幕之间、屏幕和旁白之间都对得上）。做出全部定调帧，拼成 contact sheet 审看，冻结之后才生成视频片段。
 6. **按方式分流生产**：从冻结的定调帧生成 GEN 片段（生成得比需要的长，再裁）；4K 屏幕底片、它的漂移检查和四角拟合（`template/fit_screen.py`）；逐帧渲染 CODE 场景（`template/render.mjs`、`template/scenes.html`）；屏幕镜头逐帧合成（`template/compose_screen.py`）。
 7. **声音**：生成任何东西之前先定一张重音表（时间 → 事件）；台词一句一句生成、一句一句转写；配乐先测量；按剪辑表混音。
@@ -107,33 +107,7 @@
 
 按 30 秒母版写。换时长时，幕的占比照缩放，镜长的上下限不变，改镜头数。
 
-```json
-{
-  "style": "cinematic-night-to-dawn",
-  "fps": 25, "aspect": "16:9",
-  "shots": [14, 18], "mean_shot_s": [1.6, 2.0], "min_shot_s": 0.5,
-  "long_shot_gt_3s_only_in_acts": ["cold_open", "question", "dawn", "endcard"],
-  "transitions": "hard_cut_only",
-  "act_pct": {"cold_open": 10.5, "trigger": 14.7, "question": 12.5, "answer": 9.7,
-              "features": 35.1, "dawn": 8.0, "endcard": 9.5},
-  "feature_act_pct": [33, 37], "feature_count": 3,
-  "in_shot_relights": [
-    {"act": "question", "direction": "day_to_night", "lands_on": "last word of the question"},
-    {"act": "dawn", "direction": "night_to_day", "lands_on": "last word of the last feature line"}
-  ],
-  "wordmark_appearances": 2, "wordmark_open_s": [0.5, 3.2], "wordmark_open_behind_people": true,
-  "vo_start_pct_min": 15, "vo_wpm": [125, 135], "question_wpm_max": 95, "feature_wpm": [140, 160],
-  "product_ui_first_pct_min": 35, "product_ui_and_first_product_name_max_gap_s": 0.5,
-  "feature_hero_cut_before_first_word_s": [0.0, 0.1],
-  "numbers_per_feature_line": 1, "number_on_card_and_moving": true,
-  "cuts_on_strong_score_onsets": "not_above_chance",
-  "speaking_characters": 0, "direct_to_camera": 1, "direct_to_camera_act": "dawn",
-  "music_feature_act_lu_below_cold_open": 9,
-  "lufs": -15, "true_peak_dbtp_max": -1.0,
-  "subtitles": 0, "title_cards": 0, "on_screen_cta": 0,
-  "generated_text_in_picture": 0
-}
-```
+规格在同目录的 [`spec.json`](spec.json)：一条规则一个键，脚本直接读取。数量类的键（镜头数、崩溃段镜头数）按片长和 `master_s` 的比例缩放，镜长不缩放。
 
 在参照片上量出来的：镜头数、平均和最短镜长、各幕长度、字标时间、人声起点和语速、UI 首次出现、功能镜的提前量、起音统计、换光时间、配乐低 9 LU，以及响度。我们自己定的、没有测量依据的：`true_peak_dbtp_max`（参照片峰值是 −0.6）、其他时长下的 `feature_count`、`generated_text_in_picture`。受监管行业的产品还要挂法律小字，从第一个非品牌镜头挂到最后一个功能镜头（参照片换了三次内容，两个品牌镜头都不挂）。
 

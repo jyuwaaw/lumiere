@@ -139,7 +139,7 @@ An invented example dataset (a fictional ferry-booking app) is in [`template/REA
 Everything in the film is **code**. Image models are used only for style frames, video models only for animatics; neither ever goes into the film, because every frame carries UI text that must be readable and consistent, typing and booms must land on the frame, and the camera is just a plane moving in 3D.
 
 1. **Brief**: product, entry label, one pain, three capabilities, duration, audience. If the audience does not already know the interface, choose another style (see `LESSONS.md`).
-2. **Storyboard**: `prompts/storyboard_system.md`, three versions, each with a `spec.json`. Check each against the spec below with a script, not by asking a model; keep the version with the fewest violations.
+2. **Storyboard**: `prompts/storyboard_system.md`, three versions, each with a plan JSON. Check each against [`spec.json`](spec.json) with [`tools/check_plan.py`](../../tools/check_plan.py), not by asking a model; keep the version with the fewest violations.
 3. **Dataset**: write every string in the film into one file before animating: prompts, answers, IDs, statuses, table rows, diagram labels, field names. Check that the answer repeats the question's topic words and that the counts add up.
 4. **Style frames**: 3–4 stills from an image model (`prompts/style_frames.md`) to agree on the look; optionally one or two animatic clips. Freeze the look.
 5. **Build**: the UI in HTML/CSS with 3D transforms and GSAP (or Three.js / WebGL), driven by one timeline that is a pure function of time. Particles on canvas, diagrams in SVG. See `template/README.md` and `template/particles.html`.
@@ -151,45 +151,7 @@ Everything in the film is **code**. Image models are used only for style frames,
 
 Recommended targets for a 55 s master. When changing length, scale the act lengths and keep the shot-length range; add or drop shots instead of stretching them.
 
-```json
-{
-  "style": "ui-command-macro",
-  "master": { "aspect": "2:1", "size": [3840, 1920], "fps": 60, "duration_s": 55 },
-  "shots": 10,
-  "ui_shots": 8,
-  "card_shots": 2,
-  "ui_shot_s": [3.0, 8.5],
-  "ui_mean_shot_s": [5.0, 6.0],
-  "transitions": "hard_cut_only",
-  "vo_words": 0,
-  "subtitles": 0,
-  "title_cards": 0,
-  "entry_first_s_max": 4.0,
-  "brand_text_pct_min": 80,
-  "logo_last_pct_max": 8.5,
-  "wide_shot_count": 1,
-  "wide_shot_pct": [65, 74],
-  "after_wide": "closest_and_brightest_ui_shot",
-  "prompt_rounds": 2,
-  "prompt1_words": [4, 6],
-  "prompt2_words": [8, 11],
-  "typing_cps": { "prompt1": 11, "prompt2": 20 },
-  "answer1_repeats_prompt1_topic": true,
-  "final_reply_refers_to_answer1": true,
-  "blank_artifact_payoff": true,
-  "ui_shots_filling_within_shot_min": 6,
-  "ui_mean_luma_0_255": [10, 22],
-  "non_status_colours_max": 1,
-  "cursor_hands_people_bezel": false,
-  "tagline_words": 4,
-  "sound_accents": [2, 3],
-  "accent_on": ["entry_appears", "cut_into_reply_closeup", "tagline"],
-  "silent_cuts_min": 6,
-  "beat_grid": false,
-  "lufs": -24,
-  "true_peak_dbtp_max": -3
-}
-```
+The spec is [`spec.json`](spec.json) beside this file: one key per rule, read by scripts. Counts (shots, collapse shots) scale with the film's length against `master_s`; shot lengths do not.
 
 What checks each field:
 

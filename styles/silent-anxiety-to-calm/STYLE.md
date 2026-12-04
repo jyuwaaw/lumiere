@@ -142,8 +142,8 @@ All from the measurement of the real file. Full timeline and prompts: `prompts/s
 Nothing has been made in this style yet. This is the plan the analysis supports.
 
 1. **Brief**: product, the one pain, three features (the first is the main one), length, the brand colour, URL. Write one sentence "pain X → in the picture, Y is removed". If you can't, the product doesn't fit this style.
-2. **Storyboard**: `prompts/storyboard_system.md`, three versions, each with a `spec.json`.
-3. **Check by script**, not by eye: compare each `spec.json` with the spec below; take the version with the fewest violations; rewrite a failing shot rather than fudging numbers.
+2. **Storyboard**: `prompts/storyboard_system.md`, three versions, each with a plan JSON.
+3. **Check by script**, not by eye: compare each plan with [`spec.json`](spec.json) using [`tools/check_plan.py`](../../tools/check_plan.py); take the version with the fewest violations; rewrite a failing shot rather than fudging numbers.
 4. **Freeze anchors**: the character text, the style suffix, three or four style frames approved by a person, the full fictional UI text (names, messages, the URL). Record model, seed and version.
 5. **Produce by method**:
    - **GEN** (image, then image-to-video): every shot of the person, the room and objects. Generate longer than the cut and trim. The beam shot needs first- and last-frame control (`LESSONS.md`).
@@ -158,31 +158,7 @@ Nothing has been made in this style yet. This is the plan the analysis supports.
 
 For a 51 s master. Ranges are what a cut in this style should hit; the reference's own measurement passes every line.
 
-```json
-{
-  "B_silent_reversal": {
-    "master_s": 50.76, "fps": "24000/1001", "aspect": "4:3",
-    "shots": [36, 42], "mean_shot_s": [1.1, 1.5], "transitions": "hard_cut_only",
-    "problem_loop_share_pct": [40, 46], "problem_loop_shot_s": [0.5, 1.9], "problem_loop_median_s": [0.9, 1.1],
-    "cuts_on_tick": false,
-    "collapse_shots": [8, 12], "collapse_median_s": [0.3, 0.5], "collapse_min_frames": 4,
-    "still_shot_before_product_min_s": 3,
-    "product_ui_first_pct": [70, 75], "product_ui_max_s": 2.0, "product_ui_appearances": 1,
-    "longest_shot": "transformation", "longest_shot_min_s": 5,
-    "post_product_mean_s": [2.5, 3.5], "resolution_brightness_lt_problem": true,
-    "sfx_leads_notification_banner_s": 0.5, "ring_stops_on_banner_cut": true,
-    "riser_start_pct": [33, 39], "riser_cut_after_collapse_cut_ms": [50, 90], "riser_dip_ms": 150,
-    "accent_on_cut_tolerance_ms": 60,
-    "trigger_click_on_cut": true, "low_floor_after_trigger_s": 1.3, "low_floor_dbfs": [-44, -35],
-    "true_silence": false,
-    "melodic_music_before_pct": 70, "music_tempo": "free", "chords_on_cuts": true,
-    "quiet_before_first_chord_s": 1.0,
-    "url_appears": "one_frame", "brand_text": "url_only", "logo_last_s_max": 2,
-    "vo_words": 0, "subtitles": 0,
-    "lufs": -14.6, "lra_lu_min": 15
-  }
-}
-```
+The spec is [`spec.json`](spec.json) beside this file: one key per rule, read by scripts. Counts (shots, collapse shots) scale with the film's length against `master_s`; shot lengths do not.
 
 | Key | Reference [measured] |
 |---|---|
